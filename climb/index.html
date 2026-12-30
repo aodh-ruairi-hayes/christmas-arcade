@@ -133,17 +133,17 @@ const LEVELS=[
  {name:'Snowy Rooftops',hint:'Climb up to Pip!',floor:'#12434f',deep:'#0a2a35',song:'king',start:[28,428],
   plats:[[0,428,360,428],[0,345,150,365],[210,365,360,345],[40,297,180,277],[180,277,320,297],[0,205,150,227],[210,227,360,205],[40,140,320,140],[170,84,290,84]],
   ladders:[[100,358,428],[318,350,428],[66,293,352],[294,293,352],[130,284,224],[230,284,224],[300,140,213],[262,84,140]],
-  lifts:[],toys:[],grumble:[86,140],pip:[196,84],cane:[24,205],throwR:.6,
+  lifts:[],toys:[],mean:[86,140],pip:[196,84],cane:[24,205],throwR:.6,
   treats:[[180,428],[240,428],[20,345],[340,345],[180,277],[84,216],[250,221],[340,205]]},
  {name:'The Toy Workshop',hint:'Ride the lift, up to Pip!',floor:'#5a2a22',deep:'#331410',song:'ding',start:[28,428],
   plats:[[0,428,360,428],[0,360,140,360,22],[220,360,360,360,-22],[0,292,140,292],[220,292,360,292],[0,224,140,224],[220,224,360,224,22],[60,150,360,150],[210,94,330,94]],
   ladders:[[60,360,428],[316,360,428],[24,292,360],[338,292,360],[322,150,224],[232,94,150]],
-  lifts:[[143,217,224,360,9]],toys:[[80,300,428],[16,124,292],[236,344,292]],grumble:[104,150],pip:[304,94],cane:[60,224],throwR:.75,
+  lifts:[[143,217,224,360,9]],toys:[[80,300,428],[16,124,292],[236,344,292]],mean:[104,150],pip:[304,94],cane:[60,224],throwR:.75,
   treats:[[180,428],[340,428],[110,360],[250,360],[90,292],[262,292],[20,224],[260,224],[200,150]]},
  {name:'The Great Christmas Tree',hint:'Touch all 8 lanterns to light the tree!',floor:'#2b2560',deep:'#17133d',song:'tree',start:[180,428],
   plats:[[0,428,360,428],[16,370,180,356],[180,356,344,370],[42,302,180,290],[180,290,318,302],[68,236,180,226],[180,226,292,236],[96,172,180,164],[180,164,264,172],[134,112,226,112]],
   ladders:[[84,364,428],[276,364,428],[180,290,356],[70,300,366],[290,300,366],[116,232,296],[244,232,296],[180,164,226]],
-  lifts:[],toys:[[60,300,363],[100,260,231]],grumble:[164,112],pip:[212,112],cane:[180,290],throwR:.5,
+  lifts:[],toys:[[60,300,363],[100,260,231]],mean:[164,112],pip:[212,112],cane:[180,290],throwR:.5,
   lamps:[[28,369],[332,369],[54,301],[306,301],[80,235],[280,235],[108,171],[252,171]],
   treats:[[40,428],[320,428],[130,360],[230,360],[180,226]]}];
 
@@ -167,7 +167,7 @@ function loadLevel(n){
   cane={x:L.cane[0],y:snap(...L.cane)};
   balls=[];pops=[];bits=[];
   p={x:L.start[0],y:L.start[1],vx:0,vy:0,f:1,on:plats[0],lad:null,coy:0,buf:0,inv:0,cane:0,run:0,air:0};
-  boss={x:L.grumble[0],y:L.grumble[1],wait:1.6,wind:0,dir:1,n:0};pip={x:L.pip[0],y:L.pip[1]};
+  boss={x:L.mean[0],y:L.mean[1],wait:1.6,wind:0,dir:1,n:0};pip={x:L.pip[0],y:L.pip[1]};
   document.body.style.setProperty('--floor',L.floor);document.body.style.setProperty('--deep',L.deep);
   bake();setHud();
 }
@@ -211,7 +211,7 @@ function hurt(){
   p.inv=2.4;if(!p.lad){p.vy=-120;p.on=null;p.coy=0}      // she keeps her place, and her grip on a ladder
 }
 
-/* ---------- Grumble, his snowballs, and the toys ---------- */
+/* ---------- Mr. Mean, his snowballs, and the toys ---------- */
 function moveBoss(dt){
   if(boss.wind>0){
     boss.wind-=dt;
@@ -346,23 +346,35 @@ function drawHero(x,pose,run,withCane){
 function antlers(x,o){P(x,`M${-4+o}-37L${-7+o}-44M${-5.6+o}-41L${-9+o}-41.5M${4+o}-37L${7+o}-44M${5.6+o}-41L${9+o}-41.5`,'','#b57a48',1.9);P(x,`M${-7.6+o}-34.5C${-5+o}-39.5 ${5+o}-39.5 ${7.6+o}-34.5`,'','#d8263c',1.9)}
 function caneArt(x,k){x.save();x.scale(k,k);x.lineCap='round';P(x,'M0 5V-13C0-20 9-20 9-13.5','','#fff',4.2);x.setLineDash([3,3.2]);x.lineCap='butt';P(x,'M0 5V-13C0-20 9-20 9-13.5','','#e02a3f',4.2);x.restore()}
 
-// Grumble the yeti: feet at 0,0, about 62 tall. mood: grump wind glad
-function drawGrumble(x,mood,t){
-  const fur='#d9e6ff',shade='#a9bdea',skin='#7f95d6',b=Math.sin(t*3)*.8;
-  P(x,'M-14-8L-15-2M14-8L15-2','',shade,12);P(x,'M-21-1h12M9-1h12','',skin,5);
-  const up=mood==='wind'||mood==='glad';
-  P(x,up?'M-20-34C-30-42-30-54-24-62M20-34C30-42 30-54 24-62':'M-20-36C-32-32-32-18-24-11M20-36C32-32 32-18 24-11','',shade,12);
-  dot(x,up?-24:-24,up?-63:-10,6,skin);dot(x,24,up?-63:-10,6,skin);
-  let d='M0-62';const pts=26;for(let i=1;i<=pts;i++){const a=-Math.PI/2+i/pts*TAU,r=i%2?1.07:.97;d+=`L${(Math.cos(a)*24*r).toFixed(1)} ${(-31+b*.4+Math.sin(a)*30*r).toFixed(1)}`}
-  P(x,d+'Z',fur,fur,3);
-  P(x,'M-9-14l3 4l3-4M3-14l3 4l3-4M-4-8l3 4l3-4','',shade,2);
-  P(x,'M-14-55L-21-65L-9-60ZM14-55L21-65L9-60Z','#f3d9a4');
-  oval(x,0,-41,15,11,skin);
-  for(const s of[-6,6]){oval(x,s,-44,4,4.6,'#fff');dot(x,s+(mood==='glad'?0:Math.sin(t*.9)*1.4),-43.4,2,'#1d1a33')}
-  if(mood==='glad'){P(x,'M-7-37C-4-31 4-31 7-37Z','#fff','#33407a',1.4);P(x,'M-10-51C-8-53-5-53-3-51.5M10-51C8-53 5-53 3-51.5','','#33407a',2)}
-  else{P(x,'M-11-51L-2-47.5M11-51L2-47.5','','#33407a',2.8);P(x,'M-6-34C-3-37.5 3-37.5 6-34','','#33407a',2);P(x,'M-4.4-35.4v3M4.4-35.4v3','','#fff',2)}
-  P(x,'M-18-27C-8-20 8-20 18-27','','#d8263c',6);P(x,'M9-23L12-11','','#d8263c',6);P(x,'M-10-23.6l1-4M0-22l0-4M9-14l5-1','','#ffcf5a',1.8);
-  P(x,'M-9-59C-7-70 3-76 13-68C9-67 9-63 9-59Z','#d8263c');P(x,'M-10-59H10','','#fff',4.4);dot(x,14,-67,3.4,'#fff');
+// Mr. Mean, a top-hatted present-pincher: feet at 0,0, about 68 tall with his hat. mood: grump wind glad
+function drawMean(x,mood,t){
+  const coat='#a83a86',dark='#6d2159',edge='#f0a9d6',skin='#f3c3a0',hair='#e8792b',ink='#2b1430',glad=mood==='glad',up=mood==='wind',b=Math.sin(t*3)*.6;
+  // the sack of pinched presents on his back
+  P(x,'M8-34C24-38 31-20 25-5C20-1 10-1 6-5Z','#b98a52','#8a6235',1.4);P(x,'M19-34l3-6l4 5','','#8a6235',2.4);P(x,'M15-22h8v8h-8Z','#d9b27c');P(x,'M13-37h9v8h-9Z','#3fae8a');P(x,'M17.5-37v8','','#ffcf5a',2);
+  // spindly striped legs and long pointed shoes
+  P(x,'M-5-16V-3M5-16V-3','','#fff3dc',4.4);P(x,'M-7-13h4M-7-9h4M-7-5h4M3-13h4M3-9h4M3-5h4','','#3a2a4a',1.7);
+  P(x,'M-2 0H-13C-17 0-18-4-15-5C-13-2-8-5-2-5ZM2 0H13C17 0 18-4 15-5C13-2 8-5 2-5Z',ink);
+  // tailcoat: wide padded shoulders, tiny waist
+  P(x,'M-7-20L-13-7L-5-12H5L13-7L7-20Z',dark);
+  P(x,'M-17-36C-10-39 10-39 17-36L7-14H-7Z',coat,edge,1.2);P(x,'M-6-37H6L3-15H-3Z','#ffcf5a');for(const y of[-29,-24,-19])dot(x,0,y,1.1,ink);
+  P(x,'M-7-37.5L-3-25M7-37.5L3-25','',dark,2.6);
+  // long arms: folded on his hips, thrown up to hurl something, or waving
+  const arm=up?'M-15-34L-23-50L-11-73M15-34L23-50L11-73':glad?`M-15-34L-24-24L-13-19M15-34L25-44L${26+Math.sin(t*7)*3}-58`:'M-15-34L-25-25L-9-17M15-34L25-25L9-17';
+  P(x,arm,'',edge,7);P(x,arm,'',coat,5);
+  for(const[a,c]of up?[[-11,-74],[11,-74]]:glad?[[-12,-19],[26+Math.sin(t*7)*3,-60]]:[[-9,-17],[9,-17]])dot(x,a,c,3.6,'#fff');
+  x.translate(0,b);
+  // long-jawed face, ginger side whiskers and a great curly moustache
+  P(x,'M-9-39L-14-49L-10-54H10L14-49L9-39Z',hair);
+  P(x,'M-9-55H9L8-41C5-34-5-34-8-41Z',skin);
+  for(const v of[-4.2,4.2]){oval(x,v,-49,2.9,3.2,'#fff');dot(x,v+(glad?0:Math.sin(t*.9)),-48.6,1.5,ink)}
+  x.strokeStyle='#ffcf5a';x.lineWidth=1.3;x.beginPath();x.arc(4.2,-49,4.1,0,TAU);x.stroke();P(x,'M8-47C11-43 9-39 11-36','','#ffcf5a',.9);
+  P(x,glad?'M-8-54Q-5-56-2-54M2-54Q5-56 8-54':'M-9-55L-1.5-51.5M9-55L1.5-51.5','',hair,2.2);
+  P(x,'M-1.5-49L-3-43.5H3L1.5-49Z','#e79a7c');
+  P(x,glad?'M-4-40C-3-35.5 3-35.5 4-40Z':'M-3-37.5Q0-40 3-37.5',glad?'#fff':'',ink,1.3);
+  P(x,'M0-42.5C-5-40-10-39-13-42C-16-45-12-48-11-45M0-42.5C5-40 10-39 13-42C16-45 12-48 11-45','',hair,2.5);
+  // crooked top hat with a stolen candy cane in the band
+  P(x,'M-8-56L-10-69L9-71L8-56Z',dark,edge,1);P(x,'M-8.5-58.5L8.3-59','','#ffcf5a',3);P(x,'M-14-55.5Q0-58 14-55.5','',edge,4.4);P(x,'M-14-55.5Q0-58 14-55.5','',dark,2.8);
+  at(x,7,-60,x=>caneArt(x,.5),1,1,.35);
 }
 // Pip the little reindeer: feet at 0,0, about 28 tall, facing left
 function drawPip(x,t,glad){
@@ -466,16 +478,16 @@ function draw(){
   if(cane){dot(g,cane.x,cane.y-13+hop,14,'#ffffff2e');at(g,cane.x-4,cane.y-8+hop,x=>caneArt(x,1.05))}
   for(const q of lamps)drawLamp(g,q);
   if(win){
-    at(g,96,428,x=>drawGrumble(x,'glad',clock),1,1.25);at(g,262,428,x=>drawPip(x,clock,true),1,1.5);
+    at(g,96,428,x=>drawMean(x,'glad',clock),1,1.25);at(g,262,428,x=>drawPip(x,clock,true),1,1.5);
     at(g,180,428-(calm?0:Math.abs(Math.sin(clock*5))*7),x=>drawHero(x,'cheer',0),1,1.7);
   }else{
     const clear=state==='clear',taken=clear&&lv<2&&timer<1.9,u=taken?1.9-timer:0;
     const bx=taken?boss.x+(pip.x-boss.x)*Math.min(1,u*1.6):boss.x,by=taken?boss.y+(pip.y-boss.y)*Math.min(1,u*1.6)-Math.max(0,u-.62)*150:boss.y;
     if(!taken||u<.62)at(g,pip.x,pip.y,x=>drawPip(x,clock,clear));
-    at(g,bx,by,x=>{if(taken&&u>=.62)at(x,30,-34,x=>drawPip(x,clock,false));drawGrumble(x,clear&&lv===2?'glad':boss.wind>0||taken?'wind':'grump',clock)});
-    if(boss.wind>0&&state==='play')drawBall(g,{x:boss.x,y:boss.y-62,a:0,k:lv===1});
+    at(g,bx,by,x=>{if(taken&&u>=.62)at(x,30,-34,x=>drawPip(x,clock,false));drawMean(x,clear&&lv===2?'glad':boss.wind>0||taken?'wind':'grump',clock)});
+    if(boss.wind>0&&state==='play')drawBall(g,{x:boss.x,y:boss.y-69,a:0,k:lv===1});
     if(state==='play'&&clock%6<2)bubble('Help!',pip.x+(lv===2?14:0),pip.y-40);
-    if(taken)bubble('Mine!',Math.min(320,bx-6),Math.max(20,by-84));
+    if(taken)bubble('Mine!',Math.min(320,bx-6),Math.max(20,by-88));
     for(const t of toys)if(!(t.off>0))drawToy(g,t);
     for(const b of balls)drawBall(g,b);
     if(!(p.inv>0&&clock*10%2<1)){
@@ -535,9 +547,9 @@ const bust='<svg class="bust" viewBox="0 0 360 390" aria-hidden="true"><use href
 function show(html,end){$('panel').className=end?'end':'';$('panel').innerHTML=html;$('panel').hidden=false;$('panel').querySelector('button')?.focus({preventScroll:true});extras(state==='title')}
 function ready(){state='ready';timer=2.4;$('panel').hidden=true}
 function start(easy,level=0){audio();autoFull();if(level===0)score=0;gentle=easy;hearts=easy?5:3;loadLevel(level);ready()}
-function title(){state='title';loadLevel(0);show(`${bust}<h2 class="name">CB's Christmas Climb</h2><h2 class="hey">Ready to climb?</h2><p>Grumble the yeti has run off with Pip the little reindeer! Climb the ladders, jump the snowballs and bring Pip home.</p><p class="keys">Arrow keys move and climb. Space jumps.</p><div class="row"><button data-a="play">Play</button><button class="alt" data-a="gentle">Play gently</button></div>`)}
-function over(){state='over';show(`<h2>Brrr, snowed under!</h2><p>Grumble got away this time. You scored ${score}.</p><div class="row"><button data-a="again">Try this level again</button><button class="alt" data-a="title">Start over</button></div>`)}
-function won(){state='win';balls=[];show(`<h2>Merry Christmas, CB!</h2><p>Pip is safe, and Grumble only wanted a friend for Christmas. You scored ${score}.</p><div class="row"><button data-a="title">Play again</button></div>`,1)}
+function title(){state='title';loadLevel(0);show(`${bust}<h2 class="name">CB's Christmas Climb</h2><h2 class="hey">Ready to climb?</h2><p>Mr. Mean is out to spoil Christmas, and he has pinched Pip the little reindeer! Climb the ladders, jump the snowballs and bring Pip home.</p><p class="keys">Arrow keys move and climb. Space jumps.</p><div class="row"><button data-a="play">Play</button><button class="alt" data-a="gentle">Play gently</button></div>`)}
+function over(){state='over';show(`<h2>Brrr, snowed under!</h2><p>Mr. Mean got away this time. You scored ${score}.</p><div class="row"><button data-a="again">Try this level again</button><button class="alt" data-a="title">Start over</button></div>`)}
+function won(){state='win';balls=[];show(`<h2>Merry Christmas, CB!</h2><p>Pip is safe, and Mr. Mean only wanted a friend for Christmas. He’s not so mean after all! You scored ${score}.</p><div class="row"><button data-a="title">Play again</button></div>`,1)}
 let resume='play';
 function pause(){
   if(state==='pause'){state=resume;$('panel').hidden=true;$('pause').textContent='Pause';audio()}

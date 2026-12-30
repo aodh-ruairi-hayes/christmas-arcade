@@ -1,5 +1,5 @@
 // Keeps every game on the phone, so they all open without signal after the first visit.
-const CACHE = 'christmas-games-076f370c1a17', FILES = ["./chomp/", "./chomp.jpg", "./climb/", "./climb.jpg", "./fonts/LICENCES.txt", "./fonts/chango.woff2", "./fonts/lilita-one.woff2", "./fonts/nunito.woff2", "./fonts/pixelify-sans.woff2", "./icon-180.png", "./icon-512.png", "./", "./manifest.webmanifest", "./sleigh/", "./sleigh.jpg", "./star/", "./star.jpg"];
+const CACHE = 'christmas-games-fa6b9ca7d7f4', FILES = ["./chomp/", "./chomp.jpg", "./climb/", "./climb.jpg", "./fonts/LICENCES.txt", "./fonts/chango.woff2", "./fonts/lilita-one.woff2", "./fonts/nunito.woff2", "./fonts/pixelify-sans.woff2", "./icon-180.png", "./icon-512.png", "./", "./manifest.webmanifest", "./sleigh/", "./sleigh.jpg", "./star/", "./star.jpg"];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
